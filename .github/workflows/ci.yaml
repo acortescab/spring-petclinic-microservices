@@ -76,23 +76,32 @@ jobs:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           IMAGE_TAG: ${{ steps.meta.outputs.sha_tag }}
         run: |
-          docker build -t $ECR_REGISTRY/spring-petclinic-config-server:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-config-server/target/spring-petclinic-config-server-4.0.1 -f docker/Dockerfile .
-          docker build -t $ECR_REGISTRY/spring-petclinic-discovery-server:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-discovery-server/target/spring-petclinic-discovery-server-4.0.1 -f docker/Dockerfile .
-          docker build -t $ECR_REGISTRY/spring-petclinic-vets-service:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-vets-service/target/spring-petclinic-vets-service-4.0.1 -f docker/Dockerfile .
-          docker build -t $ECR_REGISTRY/spring-petclinic-customers-service:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-customers-service/target/spring-petclinic-customers-service-4.0.1 -f docker/Dockerfile .
-          docker build -t $ECR_REGISTRY/spring-petclinic-visits-service:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-visits-service/target/spring-petclinic-visits-service-4.0.1 -f docker/Dockerfile .
-          docker build -t $ECR_REGISTRY/spring-petclinic-api-gateway:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-api-gateway/target/spring-petclinic-api-gateway-4.0.1 -f docker/Dockerfile .
-          docker build -t $ECR_REGISTRY/spring-petclinic-admin-server:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-admin-server/target/spring-petclinic-admin-server-4.0.1 -f docker/Dockerfile .
-
+          docker build -t $ECR_REGISTRY/spring-petclinic-config-server:$IMAGE_TAG -t $ECR_REGISTRY/spring-petclinic-config-server:latest --build-arg ARTIFACT_NAME=spring-petclinic-config-server/target/spring-petclinic-config-server-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-discovery-server:$IMAGE_TAG -t $ECR_REGISTRY/spring-petclinic-discovery-server:latest --build-arg ARTIFACT_NAME=spring-petclinic-discovery-server/target/spring-petclinic-discovery-server-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-vets-service:$IMAGE_TAG -t $ECR_REGISTRY/spring-petclinic-vets-service:latest --build-arg ARTIFACT_NAME=spring-petclinic-vets-service/target/spring-petclinic-vets-service-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-customers-service:$IMAGE_TAG -t $ECR_REGISTRY/spring-petclinic-customers-service:latest --build-arg ARTIFACT_NAME=spring-petclinic-customers-service/target/spring-petclinic-customers-service-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-visits-service:$IMAGE_TAG -t $ECR_REGISTRY/spring-petclinic-visits-service:latest --build-arg ARTIFACT_NAME=spring-petclinic-visits-service/target/spring-petclinic-visits-service-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-api-gateway:$IMAGE_TAG -t $ECR_REGISTRY/spring-petclinic-api-gateway:latest --build-arg ARTIFACT_NAME=spring-petclinic-api-gateway/target/spring-petclinic-api-gateway-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-admin-server:$IMAGE_TAG -t $ECR_REGISTRY/spring-petclinic-admin-server:latest --build-arg ARTIFACT_NAME=spring-petclinic-admin-server/target/spring-petclinic-admin-server-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-genai-service:$IMAGE_TAG -t $ECR_REGISTRY/spring-petclinic-genai-service:latest --build-arg ARTIFACT_NAME=spring-petclinic-genai-service/target/spring-petclinic-genai-service-4.0.1 -f docker/Dockerfile .
       - name: Push Docker images to AWS ECR
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           IMAGE_TAG: ${{ steps.meta.outputs.sha_tag }}
         run: |
           docker push $ECR_REGISTRY/spring-petclinic-config-server:$IMAGE_TAG
+          docker push $ECR_REGISTRY/spring-petclinic-config-server:latest
           docker push $ECR_REGISTRY/spring-petclinic-discovery-server:$IMAGE_TAG
+          docker push $ECR_REGISTRY/spring-petclinic-discovery-server:latest
           docker push $ECR_REGISTRY/spring-petclinic-vets-service:$IMAGE_TAG
+          docker push $ECR_REGISTRY/spring-petclinic-vets-service:latest
           docker push $ECR_REGISTRY/spring-petclinic-customers-service:$IMAGE_TAG
+          docker push $ECR_REGISTRY/spring-petclinic-customers-service:latest
           docker push $ECR_REGISTRY/spring-petclinic-visits-service:$IMAGE_TAG
+          docker push $ECR_REGISTRY/spring-petclinic-visits-service:latest
           docker push $ECR_REGISTRY/spring-petclinic-api-gateway:$IMAGE_TAG
+          docker push $ECR_REGISTRY/spring-petclinic-api-gateway:latest
           docker push $ECR_REGISTRY/spring-petclinic-admin-server:$IMAGE_TAG
+          docker push $ECR_REGISTRY/spring-petclinic-admin-server:latest
+          docker push $ECR_REGISTRY/spring-petclinic-genai-service:$IMAGE_TAG
+          docker push $ECR_REGISTRY/spring-petclinic-genai-service:latest
