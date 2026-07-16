@@ -23,14 +23,11 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build with Maven
-        run: ./mvnw -B clean verify checkstyle:checkstyle
-
-      - name: SonarQube Scan
-        uses: sonarsource/sonarqube-scan-action@v2
+      - name: Build and SonarQube Scan with Maven
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        run: ./mvnw -B clean verify checkstyle:checkstyle sonar:sonar
 
       - name: SonarQube Quality Gate Check
         uses: sonarsource/sonarqube-quality-gate-action@v1.1.0
@@ -38,9 +35,10 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         with:
-          scanMetadataReportFile: .scannerwork/report-task.txt
+          scanMetadataReportFile: target/sonar/report-task.txt
   docker-build:
     runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -78,13 +76,13 @@ jobs:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           IMAGE_TAG: ${{ steps.meta.outputs.sha_tag }}
         run: |
-          docker build -t $ECR_REGISTRY/spring-petclinic-config-server:$IMAGE_TAG -f spring-petclinic-config-server/Dockerfile spring-petclinic-config-server
-          docker build -t $ECR_REGISTRY/spring-petclinic-discovery-server:$IMAGE_TAG -f spring-petclinic-discovery-server/Dockerfile spring-petclinic-discovery-server
-          docker build -t $ECR_REGISTRY/spring-petclinic-vets-service:$IMAGE_TAG -f spring-petclinic-vets-service/Dockerfile spring-petclinic-vets-service
-          docker build -t $ECR_REGISTRY/spring-petclinic-customers-service:$IMAGE_TAG -f spring-petclinic-customers-service/Dockerfile spring-petclinic-customers-service
-          docker build -t $ECR_REGISTRY/spring-petclinic-visits-service:$IMAGE_TAG -f spring-petclinic-visits-service/Dockerfile spring-petclinic-visits-service
-          docker build -t $ECR_REGISTRY/spring-petclinic-api-gateway:$IMAGE_TAG -f spring-petclinic-api-gateway/Dockerfile spring-petclinic-api-gateway
-          docker build -t $ECR_REGISTRY/spring-petclinic-admin-server:$IMAGE_TAG -f spring-petclinic-admin-server/Dockerfile spring-petclinic-admin-server
+          docker build -t $ECR_REGISTRY/spring-petclinic-config-server:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-config-server/target/spring-petclinic-config-server-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-discovery-server:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-discovery-server/target/spring-petclinic-discovery-server-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-vets-service:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-vets-service/target/spring-petclinic-vets-service-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-customers-service:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-customers-service/target/spring-petclinic-customers-service-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-visits-service:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-visits-service/target/spring-petclinic-visits-service-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-api-gateway:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-api-gateway/target/spring-petclinic-api-gateway-4.0.1 -f docker/Dockerfile .
+          docker build -t $ECR_REGISTRY/spring-petclinic-admin-server:$IMAGE_TAG --build-arg ARTIFACT_NAME=spring-petclinic-admin-server/target/spring-petclinic-admin-server-4.0.1 -f docker/Dockerfile .
 
       - name: Push Docker images to AWS ECR
         env:
@@ -98,4 +96,3 @@ jobs:
           docker push $ECR_REGISTRY/spring-petclinic-visits-service:$IMAGE_TAG
           docker push $ECR_REGISTRY/spring-petclinic-api-gateway:$IMAGE_TAG
           docker push $ECR_REGISTRY/spring-petclinic-admin-server:$IMAGE_TAG
-      
